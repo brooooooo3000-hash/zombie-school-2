@@ -327,6 +327,18 @@ const T={
  goalKey:['Найди ключ от кабинета директора (учительская, 3 этаж)','Find the key to the principal’s office (teachers’ room, floor 3)','교장실 열쇠를 찾아요 (3층 교무실)'],
  goalOffice:['Иди в кабинет директора (2 этаж)','Go to the principal’s office (floor 2)','교장실로 가요 (2층)'],
  goalBoss:['Победи директора','Defeat the principal','교장을 물리쳐요'],
+ goalEscape:['Школа не отпускает! Беги в класс поддержки (1 этаж) и вылези в окно','The school won’t let you go! Run to the support class (floor 1) and climb out the window','학교가 놓아주지 않아! 1층 도움반 창문으로 탈출해'],
+ goalRunHome:['Беги домой! За тобой гонятся','Run home! They’re chasing you','집으로 뛰어! 쫓아온다'],
+ windowHint:['E — вылезти в окно','E — climb out the window','E — 창문으로 나가기'], homeDoorHint:['E — в подъезд, домой!','E — into your building, home!','E — 집으로!'],
+ x1:['Директор побеждён... но стены задрожали.','The principal is beaten... but the walls start to shake.','교장을 이겼다... 그런데 벽이 흔들린다.'],
+ x2:['Школа: ТЫ... НЕ... УЙДЁШЬ...','School: YOU... WON’T... LEAVE...','학교: 너는... 못... 나가...'],
+ x3:['Худой: Двери заперты! Беги в класс поддержки, там окно! Мы их задержим!','Skinny: The doors are locked! Run to the support class, there’s a window! We’ll hold them!','말라깽이: 문이 잠겼어! 도움반 창문으로 가! 우리가 막을게!'],
+ x4:['Ты прыгаешь в окно...','You jump out the window...','창문으로 뛰어내린다...'],
+ x5:['...и падаешь в клумбу во дворе. Сзади из школы лезут зомби!','...and land in a flowerbed in the yard. Zombies pour out of the school!','...운동장 화단에 떨어졌다. 학교에서 좀비들이 쏟아져 나온다!'],
+ h1:['Ты влетаешь в подъезд и захлопываешь стеклянную дверь.','You burst into your building and slam the glass door.','현관으로 뛰어들어 유리문을 쾅 닫는다.'],
+ h2:['Зомби прилипли к стеклу... постояли... и побрели обратно к школе.','The zombies press against the glass... wait... and shuffle back to school.','좀비들이 유리에 붙어 있다가... 학교로 돌아간다.'],
+ h3:['Звонит бабушка: «Ну что, как первый день в новой школе?»','Grandma calls: “So, how was your first day at the new school?”','할머니 전화: “새 학교 첫날 어땠니?”'],
+ h4:['Ты: ...Нормально. Завтра расскажу.','You: ...Fine. I’ll tell you tomorrow.','나: ...괜찮았어요. 내일 얘기할게요.'],
  floor:['Этаж {n}','Floor {n}','{n}층'], corridor:['Коридор','Hallway','복도'], stairs:['Лестница','Stairs','계단'],
  locked:['Заперто. Нужен ключ из учительской','Locked. You need the key from the teachers’ room','잠겨 있어요. 교무실의 열쇠가 필요해요'],
  unlocked:['Ключ подошёл!','The key fits!','열쇠가 맞아요!'],
@@ -819,7 +831,9 @@ function furnish(r){
   if(t==='support'){board(r,x+0.21,1.9,-5,Math.PI/2,3.6);
     tube(2.2,2.2,0.03,0x78c8d2,c,0.02,-5);tube(1.4,1.4,0.04,0xf5d778,c,0.03,-5);
     [[2,-3,0xe66e8c],[7,-3.4,0x78be78],[7.4,-7.4,0x8c82dc]].forEach(p=>{const b=ball(0.45,p[2],x+p[0],0.28,p[1],null,0.02);b.scale.y=0.6;});
-    cabinet(c,-8.5,3,0.6,1.6,0x78502d,true);desk(x+3,-6,0.9,0.7);desk(x+6,-6,0.9,0.7);}
+    cabinet(c,-8.5,3,0.6,1.6,0x78502d,true);desk(x+3,-6,0.9,0.7);desk(x+6,-6,0.9,0.7);
+    plane(1.5,1.3,windowMat(true),x+7.4,1.5,-DEPTH+0.215,0);frame(x+7.4,1.5,-DEPTH+0.27,1.5,1.3,0xe8e0cc);   // окно, через которое можно сбежать
+    r.winArrow=add(new THREE.ConeGeometry(0.25,0.5,4),flat({color:0xfadc3c}),x+7.4,2.75,-DEPTH+0.8);r.winArrow.rotation.x=Math.PI;r.winArrow.visible=false;}
   if(t==='office'){board(r,c,2.2,-8.78,0,3.4);edged(box(3,0.95,1.2,0x825532,c,0.48,-4.6));solid(c-1.5,c+1.5,-5.2,-4,0.95);
     edged(box(0.8,0.5,0.1,0x373755,c,1.22,-4.8));ball(0.15,0xd22d37,c+1,1.1,-4.5,null,0.02);
     [0.5,r.w-0.5].forEach(dx=>[-3,-6].forEach(z=>cabinet(x+dx,z,0.7,2,2.4,0x78502d,true)));
@@ -912,7 +926,7 @@ function buildRoom(r){
 
 /* ====================== РАЙОН: выдуманные улицы от дома до школы ======================
    z<0 — на север. Ходить можно только по прямоугольникам WALK, всё остальное — дома, дорога и заборы. */
-const LONG=40,GZ=-50;   // на сколько удлинили переулок; где стоят хулиганы
+const LONG=90,GZ=-22-Math.round(LONG*0.78);   // на сколько удлинили переулок; где стоят хулиганы
 const TOWN={x1:62,z0:-64-LONG};
 const WALK=[[6.3,26,0,8],[18,26,-22,0],[12,32,-26,-22],[20,24,-36,-26],[16,50,-40,-36],[40,48,-46,-40],[32,58,-62,-46]].map((r,i)=>i===1?[18,26,-22-LONG,0]:i>1?[r[0],r[1],r[2]-LONG,r[3]-LONG]:r);
 const CROSS={x0:20,x1:24},BUS_STOP=34,SCHOOL_DOOR=45,ROAD_FROM=-14,ROAD_LEN=88;
@@ -989,21 +1003,33 @@ function makePerson(kind,over,extra){   // человек собран так ж
   if(extra==='hanbok'){part(o.tw*1.35,o.legH*0.95,o.td*1.5,0x3c60aa,0,o.legH*0.56,0,m.g,0.024,0.14);}
   m.arms.forEach(a=>a.rotation.x=Math.PI/2);target.add(m.g);softBuild=was;return m;
 }
-function longAlley(f){   // переулок удлинён на LONG метров: дома, лавки, стройка, где надо петлять
-  const z0=-22,z1=-22-LONG;
-  [[10,17.9,-34,-22.2,6.5,0xe6c8a0],[10,17.9,-47,-34.2,8,0xa8c0e0],[11.8,17.9,-62,-47.2,5.6,0xd8b4e6],
-   [26.1,34,-30,-22.2,7,0xb8d8a8],[26.1,34,-44,-30.2,6,0xf0d890],[26.1,34,-62,-44.2,7.5,0xe6b4a0]].forEach(h=>house(h[0],h[1],h[2],h[3],h[4],h[5],''));
-  shop(17.9,-27,1,'행복 약국','#46a05a','#ffffff',0x46a05a);
-  shop(17.9,-40,1,'꿈 PC방','#2a2a50','#78e6ff',0x3c3c78);
-  shop(26.1,-36,-1,'초록 세탁소','#e8f4fa','#2a6e8c',0x5ab4dc);
-  shop(26.1,-53,-1,'바다 치킨','#e6a03c','#ffffff',0xd23c46);
-  [-28,-41,-54].forEach(z=>{streetLamp(18.4,z);streetLamp(25.6,z+6);});
-  // стройка: ограждения через полпереулка, змейкой
+function longAlley(f){   // переулок удлинён на LONG метров: дома, лавки, две стройки, парк
+  const end=-22-LONG,PARK=[-46,-60];
+  const cols=[0xe6c8a0,0xa8c0e0,0xd8b4e6,0xb8d8a8,0xf0d890,0xe6b4a0,0xc8d8e8,0xf0c0a0];
+  // дома по обе стороны, разной длины и высоты
+  [[11.8,17.9,0],[26.1,34,3]].forEach(([x0,x1,k])=>{
+    for(let z=-22.2,i=k;z>end+0.5;i++){const len=Math.min(9+((i*5)%6),z-end);
+      if(x0>20&&z-len<PARK[0]&&z>PARK[1]){z=PARK[1]-0.2;continue;}   // на месте парка домов нет
+      house(x0,x1,z-len,z,5.5+(i%4)*0.9,cols[i%cols.length],'');z-=len+0.2;}});
+  // лавки на первых этажах
+  [[17.9,-27,1,'행복 약국','#46a05a','#ffffff',0x46a05a],[26.1,-36,-1,'초록 세탁소','#e8f4fa','#2a6e8c',0x5ab4dc],[17.9,-40,1,'꿈 PC방','#2a2a50','#78e6ff',0x3c3c78],
+   [17.9,-55,1,'햇살 꽃집','#fff1dc','#d2646e',0xe6a03c],[26.1,-68,-1,'바다 치킨','#e6a03c','#ffffff',0xd23c46],[17.9,-72,1,'달콤 떡집','#f5d0dc','#8a2a4a',0xd2646e],
+   [26.1,-82,-1,'파란 서점','#3c60aa','#ffffff',0x3c78c8],[17.9,-88,1,'토끼 노래방','#7a3ca0','#ffe678',0x965adc],[26.1,-98,-1,'미소 안경','#f5f5f0','#1e1e28',0x78787e]]
+    .forEach(s=>{if(s[1]>end+2)shop(...s);});
+  for(let z=-28;z>end+2;z-=13){streetLamp(18.4,z);streetLamp(25.6,z-6);}
+  // маленький парк справа: забор, деревья, качели, лавочка
+  fence((u,v)=>[u,v],26.2,PARK[0],26.2,PARK[1]);[[29,-48.5],[32,-52],[29.5,-57.5],[33,-58.5]].forEach(p=>tree(p[0],p[1]));
+  [[30,-53.5],[31.6,-53.5]].forEach(p=>{tube(0.05,0.05,2.2,0xd23c46,p[0],1.1,p[1]-0.7);tube(0.05,0.05,2.2,0xd23c46,p[0],1.1,p[1]+0.7);});
+  box(0.08,0.08,1.6,0xd23c46,30.8,2.2,-53.5);[30,31.6].forEach(x=>{box(0.5,0.05,0.25,0x3c78c8,x,0.6,-53.5);[-0.2,0.2].forEach(d=>box(0.02,1.6,0.02,0x2a2a38,x+d,1.4,-53.5));});
+  const grass=floorPlane(26.2,34,PARK[1],PARK[0],'grassP',(g,w,h)=>{g.fillStyle='#74b058';g.fillRect(0,0,w,h);speckle(g,w,h,900,0.14);});grass.position.y=0.005;
+  // две стройки: ограждения змейкой
   const stripe=mat2('stripe',64,64,(g,w,h)=>{g.fillStyle='#f5f5f0';g.fillRect(0,0,w,h);g.fillStyle='#e66e28';for(let i=-2;i<4;i++){g.beginPath();g.moveTo(i*24,0);g.lineTo(i*24+12,0);g.lineTo(i*24+12+h,h);g.lineTo(i*24+h,h);g.fill();}},4,1);
-  [[18,23.2,-29],[20.8,26,-33],[18,23.2,-37]].forEach(([a,b,z])=>{edged(box(b-a,1.0,0.25,stripe,(a+b)/2,0.5,z));[a+0.2,b-0.2].forEach(x=>box(0.16,1.1,0.4,0x50586e,x,0.55,z));solid(a,b,z-0.15,z+0.15,9);});
-  sign(1.6,0.6,22,1.6,-28.8,0,'공사중 ⚠','#e6be3c','#1e1e28');
-  [[19,-31],[25,-35]].forEach(p=>{tube(0.05,0.25,0.6,0xe66e28,p[0],0.3,p[1]);box(0.4,0.04,0.4,0x2a2a38,p[0],0.02,p[1]);});
-  sign(1.7,0.55,25.9,2.3,-60,-Math.PI/2,'학교 ↑','#469650','#ffffff');
+  const fenceBar=(a,b,z)=>{edged(box(b-a,1.0,0.25,stripe,(a+b)/2,0.5,z));[a+0.2,b-0.2].forEach(x=>box(0.16,1.1,0.4,0x50586e,x,0.55,z));solid(a,b,z-0.15,z+0.15,9);};
+  [[18,23.2,-29],[20.8,26,-33],[18,23.2,-37]].forEach(q=>fenceBar(...q));sign(1.6,0.6,22,1.6,-28.8,0,'공사중 ⚠','#e6be3c','#1e1e28');
+  [[20.8,26,-62],[18,23.2,-65.5],[20.8,26,-69],[18,23.2,-72.5]].forEach(q=>fenceBar(...q));sign(1.6,0.6,21,1.6,-61.8,0,'공사중 ⚠','#e6be3c','#1e1e28');
+  [[19,-31],[25,-35],[19.5,-64],[24.5,-71]].forEach(p=>{tube(0.05,0.25,0.6,0xe66e28,p[0],0.3,p[1]);box(0.4,0.04,0.4,0x2a2a38,p[0],0.02,p[1]);});
+  edged(box(1.0,0.9,1.6,0xe6be3c,25.3,0.45,-59.4));box(0.6,0.6,0.5,0x50586e,25.3,1.2,-59.0);solid(24.8,25.8,-60.2,-58.6,1.2);   // каток перед стройкой
+  sign(1.7,0.55,25.9,2.3,end+2,-Math.PI/2,'학교 ↑','#469650','#ffffff');
 }
 const GANG_LOOK={
   thin:{legH:0.74,legW:0.14,tw:0.4,th:0.66,td:0.26,hw:0.5,hh:0.54,shirt:0x2a2a38,sleeve:0x2a2a38,farSleeve:0x1a1a24,pants:0x3a3a4a,top:0x8a4a1e,tie:0},
@@ -1044,6 +1070,50 @@ function giveGang(){
 }
 function trappedGang(r){   // в кабинете директора: хулиганы прижались к стене
   const ms=gangModels();ms.forEach((m,i)=>{m.g.position.set(r.x0+6.0+i*0.95,0,-8.25);m.arms.forEach(a=>a.rotation.x=0.1+i*0.1);});r.trapped=ms;
+}
+/* ====================== ПОБЕГ: школа не отпускает, окно в классе поддержки, бег домой ====================== */
+const ROUTE=[[45,-148],[44,-133],[44,-128],[22,-128],[22,-114],[22,-100],[24.6,-76],[24.6,-70.7],[19.4,-70.7],[19.4,-67.2],[24.6,-67.2],[24.6,-63.7],
+  [19.4,-63.7],[19.4,-57],[22,-42],[24.6,-38.5],[24.6,-35],[19.4,-35],[19.4,-31],[24.6,-31],[24.6,-26],[22,-18],[22,4],[8,4]];   // от школы до подъезда
+function startEscape(){
+  floors.forEach(f=>{if(!f)return;f.doors.forEach(d=>{d.open=false;});   // все двери захлопнулись, в коридорах новые зомби
+    if(f.n<=2)for(let k=0;k<7;k++){const x=4+Math.random()*(f.len-8);if(f===F&&Math.abs(x-P.x)<8)continue;
+      const e=spawnEnemy(f,k%3===2?'tall':'zombie',x,1.2+Math.random()*(CORR-2.4),null);e.awake=true;}});
+  S.escape='school';
+  homeCut([[0,P.x,0,P.z,P.yaw,0],[9,P.x,0,P.z,P.yaw+0.4,0.05]],[[0.3,2.8,'x1'],[2.8,5.2,'x2'],[5.2,9,'x3']],
+    [[0.4,()=>{S.shake=0.6;SND.roar();}],[2.9,()=>{S.shake=0.8;SND.roar();}]],()=>{say('goalEscape','',4);lock();});
+}
+function nearWindow(){
+  if(!F||F.home||F.n!==1||S.escape!=='school')return false;const r=roomAt(P.x,P.z);
+  return !!r&&r.type==='support'&&P.z<-DEPTH+1.9&&Math.abs(P.x-(r.x0+7.4))<1.3;
+}
+function jumpOut(){
+  const r=F.rooms.find(q=>q.type==='support'),wx=r.x0+7.4;
+  homeCut([[0,P.x,0,P.z,P.yaw,0],[0.8,wx,0,-DEPTH+1.2,0,0.1],[1.6,wx,0.7,-DEPTH+0.3,0,-0.35],[2.2,wx,0.7,-DEPTH+0.1,0,-0.6]],
+    [[0.2,2.2,'x4']],[[1.7,()=>{S.fade=1;$('fade').textContent='';}]],runHome);
+}
+function runHome(){   // приземлились во дворе: дальше бег домой по району, за тобой толпа
+  S.escape='home';goHome();const f=F;
+  Object.assign(f,{jobs:{wash:1,tv:1,eat:1,dishes:1,bag:1},ate:true,flatOpen:true,out:false});
+  f.gang.stage='gone';f.gang.col.off=true;f.gang.models.forEach(m=>m.g.visible=false);f.iceArrow.visible=false;
+  place(36.5,-149.6,Math.PI);P.hp=P.max;P.inv=2;S.chaseT=1.5;S.fade=1;$('fade').textContent='';S.lastRoom=null;
+  homeCut([[0,36.5,-0.9,-149.6,Math.PI,-0.5],[1.2,36.5,-0.9,-149.6,Math.PI,-0.2],[2.4,36.5,0,-149.4,0.6,0.05],[3.6,36.5,0,-149.4,Math.PI,0]],
+    [[0.2,3.6,'x5']],[[2.3,()=>{for(let i=0;i<3;i++)chaser(45+(i-1)*1.6,-150.5);SND.roar();}]],()=>{say('goalRunHome','',4);lock();});
+}
+function chaser(x,z){const e=spawnEnemy(F,Math.random()<0.25?'tall':'zombie',x,z,null);e.awake=true;e.speed*=2.1;return e;}
+function routeIndex(){let best=0,bd=1e9;ROUTE.forEach((q,i)=>{const d=Math.hypot(q[0]-P.x,q[1]-P.z);if(d<bd){bd=d;best=i;}});return best;}
+function updateChase(dt){   // толпа догоняет: новые зомби появляются на дороге позади героя
+  S.chaseT-=dt;if(S.chaseT>0)return;S.chaseT=4.5;
+  if(F.enemies.filter(e=>e.dead<=0).length>=8)return;
+  const i=routeIndex();S.chaseN=(S.chaseN||0)+1;
+  if(S.chaseN%3===0){for(let k=i+1;k<ROUTE.length-1;k++){const q=ROUTE[k];if(Math.hypot(q[0]-P.x,q[1]-P.z)>11){chaser(q[0],q[1]);return;}}}   // иногда выскакивают впереди
+  for(let k=i-1;k>=0;k--){const q=ROUTE[k];if(Math.hypot(q[0]-P.x,q[1]-P.z)>9){chaser(q[0],q[1]);return;}}
+}
+function enterHomeSafe(){
+  const f=F;f.enemies.forEach(e=>{if(Math.hypot(e.x-DOOR_X,e.z-4)>9)e.m.g.visible=false;});
+  homeCut([[0,P.x,0,P.z,P.yaw,0],[0.9,4.2,0,4,-Math.PI/2,0],[12,4.2,0,4,-Math.PI/2,0]],
+    [[0.9,3.4,'h1'],[3.4,6.2,'h2'],[6.2,9.2,'h3'],[9.2,12,'h4']],
+    [[1.0,()=>{SND.door();S.shake=0.3;}],[5.6,()=>f.enemies.forEach(e=>{e.m.g.visible=false;})]],
+    ()=>{S.escape=null;S.state='win';earn(100);show('win');unlock();});
 }
 function finalCut(done){   // после победы над директором
   const r=F.rooms.find(q=>q.type==='office'),ms=r&&r.trapped;if(!ms){done();return;}
@@ -1122,7 +1192,7 @@ function buildDistrict(f){
   const poles=list=>list.forEach((p,i,a)=>{tube(0.1,0.13,5.4,0x9a958c,p[0],2.7,p[1]);box(0.9,0.09,0.09,0x50586e,p[0],5.1,p[1]);
     const n=a[i+1];if(n){const dx=n[0]-p[0],dz=n[1]-p[1];[-0.35,0.35].forEach(o=>{const w=box(0.025,0.025,Math.hypot(dx,dz),0x2a2a38,p[0]+dx/2+o,5.15,p[1]+dz/2);w.rotation.y=Math.atan2(dx,dz);});}
     solid(p[0]-0.14,p[0]+0.14,p[1]-0.14,p[1]+0.14,9);});
-  poles([[24.9,-1.2],[24.9,-11],[24.9,-20.6],[24.9,-32],[24.9,-44],[24.9,-56]]);
+  poles([[24.9,-1.2],[24.9,-11],[24.9,-20.6]].concat(Array.from({length:Math.floor((LONG-4)/12)},(_,i)=>[24.9,-32-i*12]).filter(p=>(p[1]>-58||p[1]<-76)&&Math.abs(p[1]-GZ)>3)));
   const hole=flat({transparent:true,map:canvasTex(96,96,g=>{g.fillStyle='#4a4a54';g.beginPath();g.arc(48,48,44,0,7);g.fill();g.strokeStyle='#2a2a32';g.lineWidth=6;g.stroke();
     for(let i=-3;i<4;i++){g.beginPath();g.moveTo(18,48+i*11);g.lineTo(78,48+i*11);g.lineWidth=3;g.stroke();}})});
   const holes=l=>l.forEach(p=>{const m=plane(0.9,0.9,hole,p[0],0.03,p[1],0);m.rotation.x=-Math.PI/2;});holes([[11,3],[21,-8],[23,-17],[20.5,-38],[23,-55]]);
@@ -1146,7 +1216,8 @@ function buildDistrict(f){
    ['pupil',null,'bag',[24.6,-4],[24.6,-20],1.5],['grandpa',null,'',[13,-23.5],[30,-23.5],0.7],
    ['pupil',{top:0x4a2a18},'bag',[18,-38],[47,-38],1.4],['woman',{shirt:0xf0d890,sleeve:0xf0d890,farSleeve:0xc8b064},'hanbok',[48,-37.2],[26,-37.2],0.8],
    ['pupil',null,'bag',[36,-50],[52,-58],1.3],['man',{shirt:0x46a05a,sleeve:0x46a05a,farSleeve:0x2f7040},'',[54,-49],[36,-56],0.9],
-   ['woman',{shirt:0xd2646e,sleeve:0xd2646e,farSleeve:0xa04a54},'',[19.4,-38.5],[19.4,-47],0.9],['grandpa',null,'',[24.6,-60],[24.6,-52],0.5]].forEach((r,i)=>{
+   ['woman',{shirt:0xd2646e,sleeve:0xd2646e,farSleeve:0xa04a54},'',[19.4,-38.5],[19.4,-47],0.9],['grandpa',null,'',[19.4,-58],[19.4,-50],0.5],
+   ['pupil',null,'bag',[24.6,-75],[24.6,-88],1.2],['man',null,'',[19.4,-88],[19.4,-76],0.9]].forEach((r,i)=>{
     const far=pt=>pt[1]<-21.5&&i<8?[pt[0],pt[1]-LONG]:pt;
     const q=[0,0,0,0,far(r[3]),far(r[4]),r[5]];
     const m=makePerson(r[0],r[1],r[2]);m.g.position.set(q[4][0],0,q[4][1]);
@@ -1406,6 +1477,7 @@ function eatBreakfast(){
 
 function homeSpot(){   // что сейчас можно сделать: завтрак, дверь квартиры, лифт, дверь подъезда
   const l=F.lift;
+  if(S.escape==='home')return P.x>DOOR_X-0.2&&Math.hypot(P.x-DOOR_X-0.6,P.z-4)<2?{act:'safe',hint:'homeDoorHint'}:null;
   const z=UP-2,near=[[!F.jobs.eat,6.4,UP-0.1,1.8,'eat','eatHint'],[!F.jobs.wash,12.4,z+0.95,1.0,'wash','washHint'],
     [F.jobs.eat&&!F.carry&&!F.jobs.dishes,6.4,UP-0.1,1.8,'take','takeHint'],[F.carry,3.45,z+1.0,1.2,'sink','sinkHint'],[true,13.95,z+1.2,0.9,'toilet','toiletHint'],[!F.jobs.tv,9.4,z+3.9,1.5,'tv','tvHint'],
     [!F.jobs.bag,8.4,z+6.6,1.3,'bag','bagHint'],[true,10.2,z+6.9,1.9,'cat','catHint'],[!F.flatOpen,2.75,UP+0.4,1.7,'flat','exitHint']]
@@ -1423,6 +1495,7 @@ function homeSpot(){   // что сейчас можно сделать: зав�
 }
 function homeUse(){
   const s=homeSpot();if(!s)return;
+  if(s.act==='safe')enterHomeSafe();
   if(s.act==='eat')eatBreakfast();
   if(s.act==='tv')watchTV();
   if(s.act==='ice'){F.gang.have=true;SND.pick();say('gotIce','',3);}
@@ -1660,6 +1733,7 @@ function nearDoor(){
 }
 function inDoorway(d){const hit=o=>Math.abs(o.x-d.x)<DOOR_W/2+0.3&&Math.abs(o.z)<0.58;return hit(P)||enemies.some(e=>e.dead<=0&&hit(e));}
 function useDoor(){
+  if(S.state==='play'&&nearWindow()){jumpOut();return;}
   if(F&&F.home){if(S.state==='play')homeUse();return;}
   const d=nearDoor();if(!d||S.state!=='play')return;
   if(d.locked){
@@ -2121,7 +2195,7 @@ function destroyFloors(){
 }
 function place(x,z,yaw){Object.assign(P,{x,z,y:0,vy:0,yaw,pitch:0,cd:0,swing:0});S.st=null;}
 function startGame(){
-  Object.assign(S,{state:'play',hasKey:false,won:false,winT:0,kills:0,time:0,fade:1,lastRoom:null});
+  Object.assign(S,{state:'play',hasKey:false,won:false,winT:0,kills:0,time:0,fade:1,lastRoom:null,escape:null});
   cut=null;$('cine').classList.add('hide');destroyFloors();goFloor(1);
   S.klass=save.klass;P.max=klass().hp;P.have={fists:true};P.ammo={};P.hp=P.max;P.inv=1;P.hurt=0;
   giveClassGun();
@@ -2132,6 +2206,8 @@ function startGame(){
   S.toastT=0;$('toast').textContent='';
 }
 function retry(){   // очнуться в классе поддержки; враги снова целые и стоят на местах
+  if(S.escape==='home'){const q=ROUTE[Math.max(0,routeIndex()-1)];F.enemies.slice().forEach(removeEnemy);
+    place(q[0],q[1],Math.PI);P.hp=P.max;P.inv=2.5;P.hurt=0;S.chaseT=3;S.state='play';S.fade=1;$('fade').textContent='';show(null);lock();return;}
   floors.forEach(f=>{if(f)f.rooms.forEach(r=>{r.hurt=false;});});
   floors.forEach(f=>{if(f)f.enemies.forEach(e=>{if(e.dead>0)return;
     Object.assign(e,{x:e.hx,z:e.hz,y:0,hp:e.max,awake:false,phase2:false,state:'walk',stun:0,vy:0,flying:false});
@@ -2366,10 +2442,10 @@ function hud(dt){
   const r=roomAt(P.x,P.z);
   $('place').textContent=F.home?tr(P.z>20?(P.x>11.2?'bath':P.x>2.7?'home':P.x<-0.3?'lift':'hall20'):P.x<-0.3?'lift':P.x<DOOR_X+0.2&&P.z>0?'lobby':P.z<-45.5-LONG?'yard':'street'):tr('floor',F.n)+' · '+(r?roomName(r):tr((P.x<0||P.x>F.len||P.z<-0.3)?'stairs':'corridor'));
   const boss=bossHere();
-  $('goal').textContent=F.home&&!morningDone()?tr('goalMorning')+': '+jobsLeft().map(k=>tr('job_'+k)).join(' · '):tr(F.home?(!F.ate?'goalEat':!F.flatOpen?'goalExit':F.lift.at==='up'?'goalLift':!F.out?'goalLobby':(F.gang&&F.gang.stage==='ice')?(F.gang.have?'goalGive':'goalIce'):'goalSchool'):(r&&r.type==='office')?'goalBoss':(S.hasKey?'goalOffice':'goalKey'));
+  $('goal').textContent=S.escape?tr(S.escape==='school'?'goalEscape':'goalRunHome'):F.home&&!morningDone()?tr('goalMorning')+': '+jobsLeft().map(k=>tr('job_'+k)).join(' · '):tr(F.home?(!F.ate?'goalEat':!F.flatOpen?'goalExit':F.lift.at==='up'?'goalLift':!F.out?'goalLobby':(F.gang&&F.gang.stage==='ice')?(F.gang.have?'goalGive':'goalIce'):'goalSchool'):(r&&r.type==='office')?'goalBoss':(S.hasKey?'goalOffice':'goalKey'));
   $('boss').classList.toggle('hide',!boss);
   if(boss){$('bossfill').style.width=Math.max(0,boss.hp/boss.max*100)+'%';$('bossname').textContent=tr(boss.kind==='boss'?'bossName':'strictName');}
-  const d=nearDoor(),spot=F.home?homeSpot():null;
+  const d=nearDoor(),spot=F.home?homeSpot():nearWindow()?{hint:'windowHint'}:null;
   $('hint').textContent=spot?tr(spot.hint):d?tr(d.locked&&!S.hasKey?'lockedHint':(d.open?'closeHint':'openHint')):'';
   $('tDoor').classList.toggle('hide',!d&&!spot);
   $('map').style.display=F.home?'none':'';
@@ -2382,13 +2458,16 @@ function update(dt){
   if(S.state!=='play')return;
   S.time+=dt;
   updateDoors(dt);updatePlayer(dt);
-  if(F.home){updateLift(dt);updateStreet(dt);updateGang(dt);updateSchoolDoor(dt);if(atSchoolDoor()){enterSchool();return;}}
+  if(F.home){updateLift(dt);updateStreet(dt);updateGang(dt);updateSchoolDoor(dt);if(S.escape==='home')updateChase(dt);else if(atSchoolDoor()){enterSchool();return;}}
+  else if(S.escape==='school'){const sr=floors[1]&&floors[1].rooms.find(q=>q.type==='support');
+    if(sr&&sr.winArrow){sr.winArrow.visible=true;sr.winArrow.position.y=2.75+Math.abs(Math.sin(S.time*3))*0.3;sr.winArrow.rotation.y=S.time*2;}
+    if(Math.sin(S.time*1.3)>0.97)S.shake=Math.max(S.shake,0.12);}
   const r=roomAt(P.x,P.z);
   if(r!==S.lastRoom){S.lastRoom=r;if(r&&r.safe)say('safe');if(r&&r.id==='5-1')say('npc','',4.5);if(r&&r.type==='office'&&!S.won)say('gHelp','',3);}
   for(const e of [...enemies]){if(Math.abs(e.x-P.x)<34||e.dead>0)updateEnemy(e,dt);if(S.state!=='play')return;}
   updateProjectiles(dt);if(S.state!=='play')return;
   updatePickups(dt);updateParticles(dt);
-  if(S.won){S.winT-=dt;if(S.winT<=0){S.won=false;finalCut(()=>{S.state='win';earn(100);show('win');unlock();});}}
+  if(S.won){S.winT-=dt;if(S.winT<=0){S.won=false;finalCut(startEscape);}}
 }
 function render(dt){
   S.shake=Math.max(0,S.shake-dt);P.hurt=Math.max(0,P.hurt-dt);
@@ -2396,6 +2475,7 @@ function render(dt){
   menuWorld.visible=inMenu;floors.forEach(f=>{if(f)f.group.visible=!inMenu;});if(HOME)HOME.group.visible=!inMenu;
   const day=!inMenu&&!!F.home;
   scene.background=inMenu?menuSky:day?daySky:gameSky;scene.fog.color.setHex(inMenu?0x241a40:day?0xc4e4ff:0x2a2040);scene.fog.near=inMenu?30:day?36:28;scene.fog.far=inMenu?85:day?95:60;
+  if(S.escape==='school'&&!inMenu&&!F.home)scene.fog.color.setHex(0x3a0c18);
   if(inMenu)updateMenu(dt);
   else{updateCamera();hud(dt);$('hurt').style.opacity=Math.min(1,P.hurt*1.8);}
   view.visible=S.state!=='menu'&&S.state!=='cut';
@@ -2417,7 +2497,7 @@ function loop(now){
 buildMenu();dressHero();goFloor(1);applyLang();setWeapon('fists');show('menu');requestAnimationFrame(loop);
 // для проверки из консоли (и автоматических тестов)
 window.ZS={S,P,PLAN,WEAPONS,KINDS,keys,camera,renderer,scene,floors,get floor(){return F;},get enemies(){return enemies;},
-  startGame,retry,update,render,enterSchool,get hc(){return hc;},endHC,endCut,get cut(){return cut;},attack,spawnEnemy,quest,ensureQuests,save,CLASSES,SKINS,shopOpen,pickItem,useDoor,setWeapon,nextWeapon,damage,hurtPlayer,changeFloor,goFloor,pause,resume,toMenu,
+  startGame,retry,update,render,enterSchool,startEscape,jumpOut,runHome,nearWindow,get hc(){return hc;},endHC,endCut,get cut(){return cut;},attack,spawnEnemy,quest,ensureQuests,save,CLASSES,SKINS,shopOpen,pickItem,useDoor,setWeapon,nextWeapon,damage,hurtPlayer,changeFloor,goFloor,pause,resume,toMenu,
   setLang:l=>{lang=l;applyLang();},T};
 </script>
 </body>
